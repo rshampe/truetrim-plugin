@@ -1,0 +1,18 @@
+{
+  "name": "truetrim",
+  "version": "0.0.1",
+  "contactEmailAddress": "hampe@truetrim.rs",
+  "hasRibbonIcon": true,
+  "requiredDependencies": {
+    "PrettyUI": 6398181
+  },
+  "requiredPermissions": [
+    "httpAccess"
+  ],
+  "optionalPermissions": [
+    "trackingAccess"
+  ],
+  "urls": {
+    "ttrs": "https://truetrim.rs"
+  }
+}
