@@ -17,9 +17,11 @@ This permission is not strictly required, but without it, you'll need to re-auth
 
 # Development
 
+*bin/dev* starts tmux and runs fswatch (*bin/pwatch*) on `dev/` and `truetrim/` and syncs over any changes to the plugin destination.
+Debug flag enables some preprocessing to enable otherwise commented out debug code, prefixed with `--DEBUG`.
+```bash
+dev --debug
 ```
-ppr truetrim
-ppe truetrim httpAccess
-ppe truetrim trackingAccess
-prl truetrim
-```
+
+**RuneScape development environment**<br>
+Enable the *dev* plugin either via `prl dev` or the plugins interface. This will automatically set permissions for the main plugin, which can then be reloaded via the Reload button.

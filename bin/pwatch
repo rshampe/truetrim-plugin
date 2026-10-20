@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${DEV_PLUGINS_DEST:?DEV_PLUGINS_DEST must be set}"
+
+debug=false
+
+if [[ "${1:-}" == "--debug" ]]; then
+  debug=true
+  shift
+fi
+
+search_dir="${1:-.}"
+
+if [[ "$debug" == true ]]; then
+  echo "Debug preprocessing enabled"
+else
+  echo "Debug preprocessing disabled, use --debug to enable"
+fi
+
+# Find the shallowest plugin.json
+plugin_json="$(
+  find "$search_dir" -name plugin.json -type f -print |
+    awk -F/ '{ print NF, $0 }' |
+    sort -n |
+    head -n 1 |
+    cut -d' ' -f2-
+)"
+
+if [[ -z "$plugin_json" ]]; then
+  echo "Error: No plugin.json found in $search_dir" >&2
+  exit 1
+fi
+
+plugin_dir="$(dirname "$plugin_json")"
+plugin_name="$(basename "$(realpath "$plugin_dir")")"
+dest="${DEV_PLUGINS_DEST%/}/$plugin_name"
+
+echo "Watching $plugin_dir → $dest"
+
+staging_dir="$(mktemp -d)"
+trap 'rm -rf "$staging_dir"' EXIT
+
+sync_plugin() {
+  local source="$plugin_dir"
+
+  if [[ "$debug" == true ]]; then
+    rsync -a --delete \
+      --exclude '.git' \
+      --exclude '.DS_Store' \
+      "$plugin_dir/" "$staging_dir/"
+
+    find "$staging_dir" -type f -name '*.lua' \
+      -exec sed -E -i '' \
+        's/^([[:blank:]]*)--DEBUG[[:blank:]]+/\1/' {} +
+
+    source="$staging_dir"
+  fi
+
+  rsync -azi --checksum --delete \
+    --exclude '.git' \
+    --exclude '.DS_Store' \
+    "$source/" "$dest/"
+}
+
+sync_plugin
+
+fswatch -o -r \
+  --latency 0.5 \
+  "$plugin_dir" | while read -r _; do
+    sync_plugin
+  done

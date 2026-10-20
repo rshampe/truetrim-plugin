@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+debug=""
+session="truetrim-plugin"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+
+cd "$root"
+
+if [[ "${1:-}" == "--debug" ]]; then
+  debug="--debug"
+  shift
+fi
+
+# Attach if already running
+if tmux has-session -t "$session" 2>/dev/null; then
+  exec tmux attach -t "$session"
+fi
+
+tmux new-session -d -s "$session" -n main -c "$root"
+
+tmux new-window -t "$session" -c "$root" -n tt-watch
+tmux send-keys -t "$session:tt-watch" \
+  "direnv exec . pwatch $debug truetrim" C-m
+
+tmux new-window -t "$session" -c "$root" -n dev-watch
+tmux send-keys -t "$session:dev-watch" \
+  "direnv exec . pwatch dev" C-m
+
+tmux select-window -t "$session:main"
+
+exec tmux attach -t "$session"
