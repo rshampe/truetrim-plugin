@@ -1,0 +1,7 @@
+{
+  "files.exclude": {
+    "dev/app": true,
+    "dev/lib": true,
+    "dev/resources": true,
+  },
+}

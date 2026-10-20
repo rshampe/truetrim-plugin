@@ -1,0 +1,17 @@
+{
+  "name": "dev",
+  "version": "1.0",
+  "contactEmailAddress": "hampe@truetrim.rs",
+  "requiredDependencies": {
+    "prettyui": 6398181
+  },
+  "requiredPermissions": [
+  ],
+  "optionalPermissions": [
+    "httpAccess",
+    "chatAccess"
+  ],
+  "urls": {
+    "ttrs": "https://truetrim.rs"
+  }
+}

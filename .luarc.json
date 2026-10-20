@@ -5,6 +5,11 @@
     "../runescape-api-stubs/generated/",
     "../runescape-api-stubs/consts/"
   ],
+  "workspace.ignoreDir": [
+    "dev/app",
+    "dev/lib",
+    "dev/resources"
+  ],
   "workspace.checkThirdParty": false,
   "workspace.preloadFileSize": 100000
 }
