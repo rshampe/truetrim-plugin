@@ -4,7 +4,7 @@
   "contactEmailAddress": "hampe@truetrim.rs",
   "hasRibbonIcon": true,
   "requiredDependencies": {
-    "PrettyUI": 6398181
+    "prettyui": 6398181
   },
   "requiredPermissions": [
     "httpAccess"
