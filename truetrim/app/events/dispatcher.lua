@@ -1,17 +1,26 @@
+---@class Dispatcher
+---@field handlers table<string, fun(...: unknown)>
+---@field order string[]
 local Dispatcher = {}
 Dispatcher.__index = Dispatcher
 
+---@return Dispatcher
 function Dispatcher:new()
   return setmetatable({ handlers = {}, order = {} }, self)
 end
 
-function Dispatcher:Subscribe(name, callback)
+---Subscribes a handler to the dispatcher.
+---@param name string The unique name of the handler.
+---@param handler fun(...: unknown) The function to be invoked when the event is dispatched.
+function Dispatcher:Subscribe(name, handler)
   assert(not self.handlers[name], 'Handler with name "' .. name .. '" already exists')
 
-  self.handlers[name] = callback
+  self.handlers[name] = handler
   table.insert(self.order, name)
 end
 
+---Unsubscribes a handler by name, or all handlers if name is omitted.
+---@param name string? The unique name of the handler to unsubscribe.
 function Dispatcher:Unsubscribe(name)
   if not name then
     self.handlers = {}
@@ -29,6 +38,8 @@ function Dispatcher:Unsubscribe(name)
   end
 end
 
+---Invokes all handlers in subscription order with the provided arguments.
+---@param ... unknown
 function Dispatcher:Dispatch(...)
   local snapshot = {}
 

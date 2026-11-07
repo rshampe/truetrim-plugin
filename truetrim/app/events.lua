@@ -1,9 +1,30 @@
 local Dispatcher = require 'app/events/dispatcher'
 
-local Events = {
-  OnShutdown = Dispatcher:new(),
-  OnPermissionChanged = Dispatcher:new(),
-}
+---@class Events
+---@field OnShutdown ShutdownDispatcher
+---@field OnPermissionChanged PermissionChangedDispatcher
+local Events = {}
+
+---@class ShutdownDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun())
+---@field Dispatch fun(self)
+Events.OnShutdown = Dispatcher:new()
+
+---@class PermissionChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun(permissionName: string, enabled: boolean))
+---@field Dispatch fun(self, permissionName: string, enabled: boolean)
+Events.OnPermissionChanged = Dispatcher:new()
+
+
+---Unsubscribes all dispatchers for the given name.
+---@param name string
+function Events:UnsubscribeAll(name)
+  for _, dispatcher in pairs(self) do
+    if getmetatable(dispatcher) == Dispatcher then
+      dispatcher:Unsubscribe(name)
+    end
+  end
+end
 
 Event.OptionalPermissionChanged.Subscribe('permissions', function(event)
   log('Permission changed: ' .. tostring(event.permissionName) .. ' = ' .. tostring(event.enabled))

@@ -1,11 +1,15 @@
 local Events = require 'app/events'
 
-local Settings = {
-  playerId = nil,
-  playerName = nil,
-  apiKey = nil,
-}
+---@class Settings
+---@field playerId string?
+---@field playerName string?
+---@field apiKey string?
+local Settings = {}
 
+---Generates a persistent setting key.
+---@param name string The name of the setting.
+---@param scope string? Optional scope for the setting, e.g. player ID.
+---@return string
 local function settingKey(name, scope)
   local key = 'truetrim_' .. name
 
@@ -16,6 +20,9 @@ local function settingKey(name, scope)
   return key
 end
 
+---Gets the player tracking ID if available, otherwise generates a name-based ID.
+---Actual tracking ID is prefixed with "id_", name-based ID is prefixed with "name_".
+---@return string
 local function getPlayerId()
   if Plugin.HasPermission(PluginPermissions.trackingAccess) then
     local trackingId = Player.GetTrackingID()
@@ -32,10 +39,7 @@ local function getPlayerId()
   return 'name_' .. hex
 end
 
-function Settings:Delete(playerId)
-  PersistentDB:Delete(settingKey('api_key', playerId))
-end
-
+---Writes the current settings to the persistent database.
 function Settings:Write()
   if self.playerId then
     if self.apiKey then
@@ -46,6 +50,7 @@ function Settings:Write()
   end
 end
 
+---Reads the plugin settings from the persistent database.
 function Settings:Read()
   self.playerId = getPlayerId()
   self.playerName = Player.GetEntity().displayName
