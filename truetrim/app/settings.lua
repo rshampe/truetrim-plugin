@@ -1,4 +1,4 @@
-local Events = require 'app/events'
+local Events = require 'app/events/init'
 
 ---@class Settings
 ---@field playerId string?
