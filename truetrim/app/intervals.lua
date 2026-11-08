@@ -1,61 +1,88 @@
+local Events = require 'app/events/init'
+
 ---@class Intervals
 local Intervals = {}
 
 ---@class IntervalHandler
 ---@field ticks integer
 ---@field nextTick integer
----@field callback fun()
+---@field callback fun(tick: integer)
 
 ---@type table<string, IntervalHandler>
 local handlers = {}
-local intervalTick = 0
+
+---@type table<integer, table<string, IntervalHandler>>
+local scheduled = {}
 
 local LOGIC_TICKS_PER_SECOND = 50
-local INTERVAL_TICKS_PER_SECOND = 5
+local currentTick = 0
 
-assert(
-  LOGIC_TICKS_PER_SECOND % INTERVAL_TICKS_PER_SECOND == 0,
-  'Interval frequency must be aligned with logic ticks.'
-)
 
-local INTERVAL_NTH_LOGIC_TICK = LOGIC_TICKS_PER_SECOND / INTERVAL_TICKS_PER_SECOND
-
----Subscribes to an interval. The callback is invoked approximately every `seconds` seconds, rounded up to the next interval tick.
----@param name string The unique name of the interval subscription.
----@param seconds number The interval in seconds at which the callback should be called.
----@param callback fun() The function to invoked at each interval.
+---Subscribes to an interval.
+---@param name string Unique subscription name.
+---@param seconds number Interval in seconds, rounded up to the next logic tick (50 Hz).
+---@param callback fun(tick: integer) The function to be invoked at each interval.
 function Intervals:Subscribe(name, seconds, callback)
   assert(not handlers[name], 'Interval "' .. name .. '" already exists')
   assert(seconds > 0, 'Interval seconds must be greater than 0')
 
-  local ticks = math.max(1, math.ceil(seconds * INTERVAL_TICKS_PER_SECOND))
-  handlers[name] = {
+  local ticks = math.max(1, math.ceil(seconds * LOGIC_TICKS_PER_SECOND))
+
+  local handler = {
     ticks = ticks,
-    nextTick = intervalTick + ticks,
+    nextTick = currentTick + ticks,
     callback = callback,
   }
+
+  handlers[name] = handler
+  scheduled[handler.nextTick] = scheduled[handler.nextTick] or {}
+  scheduled[handler.nextTick][name] = handler
 end
 
 ---Unsubscribes an interval subscription by name.
 ---@param name string
 function Intervals:Unsubscribe(name)
+  local handler = handlers[name]
+  if not handler then return end
+
   handlers[name] = nil
+
+  local bucket = scheduled[handler.nextTick]
+  if bucket then
+    bucket[name] = nil
+    if not next(bucket) then
+      scheduled[handler.nextTick] = nil
+    end
+  end
 end
 
 Event.Logic.Subscribe('intervals', function(event)
-  if event.logicTick % INTERVAL_NTH_LOGIC_TICK ~= 0 then return end
-  intervalTick = intervalTick + 1
+  currentTick = currentTick + 1
 
-  for name, handler in pairs(handlers) do
-    if intervalTick >= handler.nextTick then
-      handler.nextTick = intervalTick + handler.ticks
+  local bucket = scheduled[currentTick]
+  if not bucket then return end
 
-      local success, err = pcall(handler.callback)
+  scheduled[currentTick] = nil
+
+  for name, handler in pairs(bucket) do
+    -- The callback may have unsubscribed or replaced this handler.
+    if handlers[name] == handler then
+      handler.nextTick = currentTick + handler.ticks
+
+      -- Schedule before invoking, so Unsubscribe works inside callbacks.
+      scheduled[handler.nextTick] = scheduled[handler.nextTick] or {}
+      scheduled[handler.nextTick][name] = handler
+
+      local success, err = pcall(handler.callback, currentTick)
       if not success then
         log('Interval "' .. name .. '" failed: ' .. tostring(err))
       end
     end
   end
+end)
+
+Events.OnShutdown:Subscribe('intervals', function()
+  Event.Logic.Unsubscribe('intervals')
 end)
 
 return Intervals
