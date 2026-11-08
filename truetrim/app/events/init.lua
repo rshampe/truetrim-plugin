@@ -3,6 +3,7 @@ local Dispatcher = require 'app/events/dispatcher'
 ---@class Events
 ---@field OnShutdown ShutdownDispatcher
 ---@field OnPermissionChanged PermissionChangedDispatcher
+---@field OnManifestChanged ManifestChangedDispatcher
 local Events = {}
 
 ---@class ShutdownDispatcher : Dispatcher
@@ -14,6 +15,11 @@ Events.OnShutdown = Dispatcher:new()
 ---@field Subscribe fun(self, name: string, handler: fun(permissionName: string, enabled: boolean))
 ---@field Dispatch fun(self, permissionName: string, enabled: boolean)
 Events.OnPermissionChanged = Dispatcher:new()
+
+---@class ManifestChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun())
+---@field Dispatch fun(self)
+Events.OnManifestChanged = Dispatcher:new()
 
 
 ---Unsubscribes all dispatchers for the given name.
