@@ -1,3 +1,5 @@
+local Intervals = require 'app/intervals'
+
 ---@class ProgressBarThreshold
 ---@field threshold number Progress at which this fill becomes fully opaque.
 ---@field fill integer Sprite ID.
@@ -11,6 +13,8 @@
 ---@field bg? integer Background sprite ID.
 ---@field fg? integer Fill sprite ID. Overrides threshold-based colors.
 ---@field thresholds? ProgressBarThreshold[] Custom fill thresholds, sorted ascending.
+---@field interval? number Interval in seconds for automatic progress updates (requires `step`). Defaults to nil (no automatic updates).
+---@field step? number Amount to change progress by on each interval (requires `interval`). Defaults to nil (no automatic updates).
 
 ---@class ProgressBar
 ---@field progress number Current progress (0–1).
@@ -22,6 +26,8 @@
 ---@field fg? integer Custom fill sprite ID.
 ---@field fills PrettyUI.Sprite[]
 ---@field thresholds ProgressBarThreshold[]
+---@field interval? number Interval in seconds for automatic progress updates.
+---@field step? number Amount to change progress by on each interval.
 local ProgressBar = {}
 ProgressBar.__index = ProgressBar
 
@@ -87,9 +93,30 @@ function ProgressBar.new(parent, opts)
     })
   end
 
+  self.interval = opts.interval
+  self.step = opts.step or 0
+
   self:SetProgress(opts.progress or 0)
 
   return self
+end
+
+---Starts the progress interval if applicable.
+function ProgressBar:StartProgressInterval()
+  if not self.intervalName and self.interval and self.step ~= 0 then
+    self.intervalName = 'progress_bar.' .. tostring(self)
+    Intervals:Subscribe(self.intervalName, self.interval, function()
+      self:SetProgress(self.progress + self.step)
+    end)
+  end
+end
+
+---Stops the progress interval if applicable.
+function ProgressBar:StopProgressInterval()
+  if self.intervalName then
+    Intervals:Unsubscribe(self.intervalName)
+    self.intervalName = nil
+  end
 end
 
 ---Updates progress bar fill
@@ -97,6 +124,15 @@ end
 function ProgressBar:SetProgress(progress)
   progress = math.max(0, math.min(1, progress))
   self.progress = progress
+
+  local finished = (self.step < 0 and progress <= 0)
+    or (self.step > 0 and progress >= 1)
+
+  if finished then
+    self:StopProgressInterval()
+  else
+    self:StartProgressInterval()
+  end
 
   local width = math.floor(self.width * progress)
 
@@ -116,6 +152,10 @@ function ProgressBar:SetProgress(progress)
     sprite.root:SetSize(width, self.height)
     sprite.root.alpha = alpha
   end
+end
+
+function ProgressBar:Destroy()
+  self:StopProgressInterval()
 end
 
 return ProgressBar
