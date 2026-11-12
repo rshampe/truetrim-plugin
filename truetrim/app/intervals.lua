@@ -16,6 +16,21 @@ local scheduled = {}
 
 local LOGIC_TICKS_PER_SECOND = 50
 local currentTick = 0
+local deferredId = 0
+
+---Defers the execution of a callback by a specified number of seconds.
+---@param callback fun() The function to be invoked after the delay.
+---@param seconds? number The delay in seconds before the callback is invoked. Defaults to 0 (next logic tick).
+---@return string The unique subscription name for the deferred callback, which can be used to unsubscribe if needed.
+function Intervals:Defer(callback, seconds)
+  deferredId = deferredId + 1
+  local name = 'intervals_defer.' .. tostring(deferredId)
+  self:Subscribe(name, seconds or 0, function()
+    self:Unsubscribe(name)
+    callback()
+  end)
+  return name
+end
 
 
 ---Subscribes to an interval.
@@ -24,7 +39,7 @@ local currentTick = 0
 ---@param callback fun(tick: integer) The function to be invoked at each interval.
 function Intervals:Subscribe(name, seconds, callback)
   assert(not handlers[name], 'Interval "' .. name .. '" already exists')
-  assert(seconds > 0, 'Interval seconds must be greater than 0')
+  assert(seconds >= 0, 'Interval seconds must be greater than or equal to 0')
 
   local ticks = math.max(1, math.ceil(seconds * LOGIC_TICKS_PER_SECOND))
 
