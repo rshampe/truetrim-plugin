@@ -1,4 +1,5 @@
 local Settings = require 'app/settings'
+local Intervals = require 'app/intervals'
 local json = require 'lib/json'
 
 ---@class Client
@@ -20,8 +21,11 @@ function Client:Get(path, callback)
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
   end
   req:Get(function(request)
-    log('GET ' .. path .. ' response: ' .. request.responseCode)
-    callback(request)
+    -- Temporary fix for nested HTTPRequest having a high chance of resulting in a full client crash. Once Jagex fixes this issue, we can remove the Defer
+    Intervals:Defer(function()
+      log('GET ' .. path .. ' response: ' .. request.responseCode)
+      callback(request)
+    end)
   end)
   return req
 end
@@ -37,9 +41,13 @@ function Client:Post(path, data, callback)
   if Settings.apiKey and Settings.apiKey ~= '' then
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
   end
+
   req:Post(json.encode(data), function(request)
-    log('POST ' .. path .. ' response: ' .. request.responseCode)
-    callback(request)
+    -- Temporary fix for nested HTTPRequest having a high chance of resulting in a full client crash. Once Jagex fixes this issue, we can remove the Defer
+    Intervals:Defer(function()
+      log('POST ' .. path .. ' response: ' .. request.responseCode)
+      callback(request)
+    end)
   end)
   return req
 end
