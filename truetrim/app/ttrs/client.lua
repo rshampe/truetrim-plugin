@@ -5,9 +5,33 @@ local json = require 'lib/json'
 ---@class Client
 local Client = {}
 
+local USER_AGENT = 'TrueTrim-Plugin/' .. VERSION
+
+---Creates a path helper function for a given template string with placeholders in the form of {id}
+---which will be replaced with the corresponding arguments when the returned function is called.
+---@param template string
+---@return fun(...: any): string
+local function route(template)
+  local pattern = '{[^}]+}'
+
+  return function(...)
+    local args = {...}
+    local i = 0
+
+    return (template:gsub(pattern, function()
+      i = i + 1
+      assert(args[i] ~= nil, 'Missing route argument #' .. i)
+      return tostring(args[i])
+    end))
+  end
+end
+
 --- HTTP request paths for the TrueTrim.rs API.
 Client.paths = {
-  manifest           = '/plugin/manifest',
+  manifest               = '/plugin/manifest',
+  connectionRequests     = '/plugin/connection_requests',
+  connectionRequest      = route('/plugin/connection_requests/{id}'),
+  connectionRequestClaim = route('/plugin/connection_requests/{id}/claim'),
 }
 
 --- HTTP GET request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
@@ -17,6 +41,7 @@ Client.paths = {
 function Client:Get(path, callback)
   local req = HTTPRequest.new(Plugin.urls.ttrs, path)
   req:AddHeader('Content-Type', 'application/json')
+  req:AddHeader('User-Agent', USER_AGENT)
   if Settings.apiKey and Settings.apiKey ~= '' then
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
   end
@@ -38,6 +63,7 @@ end
 function Client:Post(path, data, callback)
   local req = HTTPRequest.new(Plugin.urls.ttrs, path)
   req:AddHeader('Content-Type', 'application/json')
+  req:AddHeader('User-Agent', USER_AGENT)
   if Settings.apiKey and Settings.apiKey ~= '' then
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
   end

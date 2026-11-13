@@ -1,0 +1,154 @@
+local Settings = require 'app/settings'
+local Events = require 'app/events/init'
+local Intervals = require 'app/intervals'
+local Client = require 'app/ttrs/client'
+local Manifest = require 'app/ttrs/manifest'
+local Notifications = require 'app/ui/notifications/init'
+local Utils = require 'app/utils'
+local json = require 'lib/json'
+
+---@class ConnectionRequest
+---@field id string? A unique identifier for the connection request.
+---@field status string? The status of the connection request, can be "pending", "approved", or "failed".
+---@field code string? The code that the user needs to enter in their browser to approve the connection request.
+---@field expiresIn number? The number of seconds until the connection request expires.
+local ConnectionRequest = {}
+
+local data = {}
+
+local dataKeyMap = {
+  id = 'id',
+  status = 'status',
+  code = 'code',
+  expiresIn = 'expires_in',
+  expiresAt = 'expires_at',
+}
+local inverseDataKeyMap = Utils.invert(dataKeyMap)
+
+setmetatable(ConnectionRequest, {
+  __index = function(_, name)
+    local key = dataKeyMap[name]
+    return key and data[key] or nil
+  end,
+})
+
+local activeRequest = nil
+local pollFailedCount = 0
+
+local POLL_INTERVAL_NAME = 'connection_request.poll'
+local MAX_POLL_FAILURES = 3
+
+local function setConnectionRequest(newData)
+  if Utils.deepEqual(data, newData) then return end
+
+  local changed = {}
+
+  for key, value in pairs(newData) do
+    if not Utils.deepEqual(data[key], value) then
+      local name = inverseDataKeyMap[key] or key
+      changed[name] = true
+    end
+  end
+
+  for key in pairs(data or {}) do
+    if newData[key] == nil then
+      local name = inverseDataKeyMap[key] or key
+      changed[name] = true
+    end
+  end
+
+  data = newData
+  Events.OnConnectionRequestChanged:Dispatch(changed)
+end
+
+local function stopPolling()
+  Intervals:Unsubscribe(POLL_INTERVAL_NAME)
+
+  if activeRequest then
+    local request = activeRequest
+    activeRequest = nil
+    request:Cancel()
+  end
+
+  pollFailedCount = 0
+end
+
+local function fail()
+  stopPolling()
+  setConnectionRequest({ status = 'failed' })
+end
+
+local function claimConnectionRequest(id)
+  activeRequest = Client:Post(Client.paths.connectionRequestClaim(id), nil, function(request)
+    if activeRequest ~= request then return end
+    activeRequest = nil
+
+    if request.successful then
+      local newData = json.decode(request.data)
+      Settings.apiKey = newData.plugin_key
+      Settings:Write()
+      data = {}
+      Events.OnContentRenderRequested:Dispatch()
+      Manifest:Fetch()
+    elseif request.failed then
+      fail()
+    end
+  end)
+end
+
+local function pollConnectionRequest(id)
+  if activeRequest then return end
+
+  activeRequest = Client:Get(Client.paths.connectionRequest(id), function(request)
+    if activeRequest ~= request then return end
+    activeRequest = nil
+
+    if request.successful then
+      pollFailedCount = 0
+      local newData = json.decode(request.data)
+      if newData.status ~= 'pending' then
+        stopPolling()
+      end
+      if newData.status == 'approved' then
+        claimConnectionRequest(id)
+      end
+      setConnectionRequest(newData)
+    elseif request.failed then
+      if request.responseCode == 404 then
+        fail()
+      else
+        pollFailedCount = pollFailedCount + 1
+        if pollFailedCount >= MAX_POLL_FAILURES then
+          fail()
+        end
+      end
+    end
+  end)
+end
+
+---Create a new connection request.
+function ConnectionRequest:Create()
+  stopPolling()
+  setConnectionRequest({ status = 'pending' })
+
+  activeRequest = Client:Post(Client.paths.connectionRequests, { name = Settings.playerName }, function(request)
+    if activeRequest ~= request then return end
+    activeRequest = nil
+
+    if request.successful then
+      local newData = json.decode(request.data)
+      setConnectionRequest(newData)
+
+      if newData.status == 'pending' then
+        Intervals:Subscribe(POLL_INTERVAL_NAME, Manifest.connectionRequestPollInterval, function()
+          pollConnectionRequest(newData.id)
+        end)
+      end
+    elseif request.failed then
+      fail()
+    end
+  end)
+end
+
+
+return ConnectionRequest

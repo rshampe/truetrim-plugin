@@ -19,4 +19,16 @@ function Utils.deepEqual(a, b)
   return true
 end
 
+---Inverts the keys and values of a table.
+---@param tbl table
+---@return table
+function Utils.invert(tbl)
+  local result = {}
+  for key, value in pairs(tbl) do
+    result[value] = key
+  end
+  return result
+end
+
+
 return Utils

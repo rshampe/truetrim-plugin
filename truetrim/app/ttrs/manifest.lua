@@ -1,5 +1,7 @@
 local Client = require 'app/ttrs/client'
 local Events = require 'app/events/init'
+local Settings = require 'app/settings'
+local Notifications = require 'app/ui/notifications/init'
 local Utils = require 'app/utils'
 local json = require 'lib/json'
 
@@ -20,6 +22,7 @@ local data = {
 
 local dataKeyMap = {
   loaded = 'loaded',
+  user = 'user',
   connectionRequestPollInterval = 'connection_request_poll_interval',
   connectionRequestExpirationDuration = 'connection_request_expiration_duration',
   varbits = 'varbits',
@@ -38,9 +41,19 @@ function Manifest:Fetch(callback)
   Client:Get(Client.paths.manifest, function(request)
     if request.successful then
       local newData = json.decode(request.data)
-      newData.loaded = true
       local changed = not Utils.deepEqual(data, newData)
       data = newData
+      if data.loaded then
+        if Settings.apiKey and not data.user then
+          Settings.apiKey = nil
+          Settings:Write()
+
+          Notifications.TTRS:Show({
+            text = 'You have been logged out. Please sign in again via the Plugins interface.',
+          })
+        end
+      end
+      log('Manifest fetched successfully.', #newData.varbits .. ' varbits loaded.')
       if changed then
         Events.OnManifestChanged:Dispatch()
       end

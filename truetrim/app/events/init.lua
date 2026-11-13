@@ -4,6 +4,8 @@ local Dispatcher = require 'app/events/dispatcher'
 ---@field OnShutdown ShutdownDispatcher
 ---@field OnPermissionChanged PermissionChangedDispatcher
 ---@field OnManifestChanged ManifestChangedDispatcher
+---@field OnContentRenderRequested ContentRenderRequestedDispatcher
+---@field OnConnectionRequestChanged ConnectionRequestChangedDispatcher
 local Events = {}
 
 ---@class ShutdownDispatcher : Dispatcher
@@ -20,6 +22,16 @@ Events.OnPermissionChanged = Dispatcher:new()
 ---@field Subscribe fun(self, name: string, handler: fun())
 ---@field Dispatch fun(self)
 Events.OnManifestChanged = Dispatcher:new()
+
+---@class ContentRenderRequestedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun())
+---@field Dispatch fun(self)
+Events.OnContentRenderRequested = Dispatcher:new()
+
+---@class ConnectionRequestChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun(changed: table))
+---@field Dispatch fun(self, changed: table)
+Events.OnConnectionRequestChanged = Dispatcher:new()
 
 
 ---Unsubscribes all dispatchers for the given name.
