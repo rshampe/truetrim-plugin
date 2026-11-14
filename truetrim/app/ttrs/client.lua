@@ -1,6 +1,6 @@
 local Settings = require 'app/settings'
 local Intervals = require 'app/intervals'
-local json = require 'lib/json'
+local json = require 'app/json'
 
 ---@class Client
 local Client = {}
@@ -34,49 +34,89 @@ Client.paths = {
   connectionRequestClaim = route('/plugin/connection_requests/{id}/claim'),
 }
 
---- HTTP GET request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
----@param path string
----@param callback fun(request: HTTPRequest)
----@return HTTPRequest
-function Client:Get(path, callback)
+---@class ClientRequest: HTTPRequest
+---@field raw HTTPRequest
+---@field data any
+
+---Wraps an HTTPRequest object, adding a `data` field for the decoded JSON response.
+---@param request HTTPRequest
+---@return ClientRequest
+local function wrapRequest(request)
+  return setmetatable({
+    raw = request,
+    data = nil,
+  }, {
+    __index = function(_, key)
+      return request[key]
+    end
+  })
+end
+
+local function request(method, path, callback, data, headers)
   local req = HTTPRequest.new(Plugin.urls.ttrs, path)
+  local wrapped = wrapRequest(req)
   req:AddHeader('Content-Type', 'application/json')
   req:AddHeader('User-Agent', USER_AGENT)
+
   if Settings.apiKey and Settings.apiKey ~= '' then
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
   end
-  req:Get(function(request)
+
+  for name, value in pairs(headers or {}) do
+    req:AddHeader(name, value)
+  end
+
+  local function onResponse(response)
     -- Temporary fix for nested HTTPRequest having a high chance of resulting in a full client crash. Once Jagex fixes this issue, we can remove the Defer
     Intervals:Defer(function()
-      log('GET ' .. path .. ' response: ' .. request.responseCode)
-      callback(request)
+      if response.data and response.data ~= '' then
+        local success, jsonData = pcall(json.decodeCamelCase, response.data)
+        if success then
+          wrapped.data = jsonData
+        end
+      end
+      log(method .. ' ' .. path .. ' response: ' .. response.responseCode)
+      callback(wrapped)
     end)
-  end)
-  return req
+  end
+
+  if method == 'GET' then
+    req:Get(onResponse)
+  else
+    req:Post(json.encodeSnakeCase(data), onResponse)
+  end
+
+  return wrapped
+end
+
+--- HTTP GET request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
+---@param path string
+---@param callback fun(request: ClientRequest)
+---@return ClientRequest
+function Client.Get(path, callback)
+  return request('GET', path, callback)
 end
 
 --- HTTP POST request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
 ---@param path string
 ---@param data any
----@param callback fun(request: HTTPRequest)
----@return HTTPRequest
-function Client:Post(path, data, callback)
-  local req = HTTPRequest.new(Plugin.urls.ttrs, path)
-  req:AddHeader('Content-Type', 'application/json')
-  req:AddHeader('User-Agent', USER_AGENT)
-  if Settings.apiKey and Settings.apiKey ~= '' then
-    req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
-  end
-
-  req:Post(json.encode(data), function(request)
-    -- Temporary fix for nested HTTPRequest having a high chance of resulting in a full client crash. Once Jagex fixes this issue, we can remove the Defer
-    Intervals:Defer(function()
-      log('POST ' .. path .. ' response: ' .. request.responseCode)
-      callback(request)
-    end)
-  end)
-  return req
+---@param callback fun(request: ClientRequest)
+---@return ClientRequest
+function Client.Post(path, data, callback)
+  return request('POST', path, callback, data)
 end
+
+--- HTTP PATCH request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
+---@param path string
+---@param data any
+---@param callback fun(request: ClientRequest)
+---@return ClientRequest
+function Client.Patch(path, data, callback)
+  return request('PATCH', path, callback, data, {
+    ['X-HTTP-Method-Override'] = 'PATCH'
+  })
+end
+
 
 
 return Client
