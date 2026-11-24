@@ -1,3 +1,5 @@
+-- This is a patched version to properly handle 64-bit integers (encode_number) in Lua 5.3+
+
 --
 -- json.lua
 --
@@ -108,6 +110,11 @@ local function encode_number(val)
   if val ~= val or val <= -math.huge or val >= math.huge then
     error("unexpected number value '" .. tostring(val) .. "'")
   end
+
+  if math.type and math.type(val) == "integer" then
+    return tostring(val)
+  end
+
   return string.format("%.14g", val)
 end
 
