@@ -1,5 +1,6 @@
 local Client = require 'app/ttrs/client'
 local Events = require 'app/events/init'
+local Intervals = require 'app/intervals'
 local Settings = require 'app/settings'
 local Notifications = require 'app/ui/notifications/init'
 local Utils = require 'app/utils'
@@ -32,33 +33,39 @@ setmetatable(Manifest, {
 })
 
 --- Fetches the plugin manifest from the TrueTrim.rs API.
----@param callback? fun(manifest: Manifest?)
-function Manifest:Fetch(callback)
+function Manifest:Fetch()
   Client.Get(Client.paths.manifest, function(request)
     if request.successful then
       local newData = request.data
       local changed = not Utils.deepEqual(data, newData)
-      data = newData
-      if data.loaded then
-        if Settings.apiKey and not data.user then
-          Settings.apiKey = nil
-          Settings:Write()
-
-          Notifications.TTRS:Show({
-            text = 'You have been logged out. Please sign in again via the Plugins interface.',
-          })
-        end
+      if newData.loaded then
+        data = newData
       end
-      log('Manifest fetched successfully.', #newData.varbits .. ' varbits loaded.')
+
       if changed then
         Events.OnManifestChanged:Dispatch()
       end
     end
+  end)
+end
 
-    if callback then
-      callback(request.successful and self or nil)
+function Manifest:Init()
+  Events.OnUserChanged:Subscribe('manifest', function(user)
+    if Settings.apiKey and not (user and user.id) then
+      data.user = nil
+      Settings.apiKey = nil
+      Settings:Write()
+
+      Notifications.TTRS:Show({
+        text = 'You have been signed out. Please sign in again via the Plugins interface.',
+      })
+
+      Intervals:Defer(function()
+        self:Fetch()
+      end, 1)
     end
   end)
+  self:Fetch()
 end
 
 return Manifest

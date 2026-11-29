@@ -23,6 +23,11 @@ Events.OnPermissionChanged = Dispatcher:new()
 ---@field Dispatch fun(self)
 Events.OnManifestChanged = Dispatcher:new()
 
+---@class UserChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun(user: table?))
+---@field Dispatch fun(self, user: table?)
+Events.OnUserChanged = Dispatcher:new()
+
 ---@class ContentRenderRequestedDispatcher : Dispatcher
 ---@field Subscribe fun(self, name: string, handler: fun())
 ---@field Dispatch fun(self)

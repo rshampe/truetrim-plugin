@@ -7,7 +7,8 @@ local ContentView = require 'app/ui/content_view'
 local function main()
   log('Plugin initialized')
   Settings:Read()
-  TTRS.Manifest:Fetch()
+  TTRS.Manifest:Init()
+
   ContentView:Init()
 end
 

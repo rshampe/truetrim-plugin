@@ -1,4 +1,5 @@
 local Settings = require 'app/settings'
+local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
 local json = require 'app/json'
 
@@ -75,6 +76,11 @@ local function request(method, path, callback, data, headers)
           wrapped.data = jsonData
         end
       end
+
+      if response.responseCode == 401 and Settings.apiKey then
+        Events.OnUserChanged:Dispatch(nil)
+      end
+
       log(method .. ' ' .. path .. ' response: ' .. response.responseCode)
       callback(wrapped)
     end)
