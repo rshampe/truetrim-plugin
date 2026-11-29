@@ -300,7 +300,7 @@ local function text(parent, content, cursor, height, font, colour, center, middl
     parent.width - cursor.x - PANEL_PADDING,
     height
   )
-  component.content = content
+  component.content = content:gsub('\n', '<br>')
   component.font = font
   component.colour = colour
   component.alignHorizontal = center and ui.AlignMode.CENTRE or ui.AlignMode.TOPLEFT
