@@ -2,6 +2,7 @@ local Settings = require 'app/settings'
 local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
 local Client = require 'app/ttrs/client'
+local Config = require 'app/ttrs/config'
 local Manifest = require 'app/ttrs/manifest'
 local Notifications = require 'app/ui/notifications/init'
 local Utils = require 'app/utils'
@@ -127,7 +128,7 @@ function ConnectionRequest:Create()
       setConnectionRequest(newData)
 
       if newData.status == 'pending' then
-        Intervals:Subscribe(POLL_INTERVAL_NAME, Manifest.connectionRequestPollInterval, function()
+        Intervals:Subscribe(POLL_INTERVAL_NAME, Config.connectionRequest.interval, function()
           pollConnectionRequest(newData.id)
         end)
       end

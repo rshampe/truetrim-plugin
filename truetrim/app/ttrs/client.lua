@@ -29,6 +29,7 @@ end
 
 --- HTTP request paths for the TrueTrim.rs API.
 Client.paths = {
+  config                 = '/plugin/config',
   manifest               = '/plugin/manifest',
   connectionRequests     = '/plugin/connection_requests',
   connectionRequest      = route('/plugin/connection_requests/{id}'),

@@ -12,18 +12,14 @@ local Utils = require 'app/utils'
 ---@class Manifest
 ---@field loaded boolean Whether the manifest has been loaded from the TrueTrim.rs API.
 ---@field user User? The signed in TrueTrim.rs user, or nil if the user is not signed in.
----@field connectionRequestPollInterval number The interval in seconds at which the plugin should poll the TrueTrim.rs API for updates on the connection request status.
----@field connectionRequestExpirationDuration number The total duration in seconds that a connection request is valid before it expires.
----@field varbits number[] A list of varbit IDs that the plugin should monitor for changes and send to the TrueTrim.rs API. This varies depending on what lists the user is following on the TrueTrim.rs website.
+---@field varps table<string, number|boolean> A table of VarPlayer IDs and the value the server has for the current user, or true if no value is registered. This varies depending on what lists the user is following on the TrueTrim.rs website.
 local Manifest = {}
 
 ---These defaults shouldn't really be used as they'll be overwritten once the manifest is fetched from the TrueTrim.rs API.
 local data = {
   loaded = false,
   user = nil,
-  connectionRequestPollInterval = 10,
-  connectionRequestExpirationDuration = 60 * 5,
-  varbits = {},
+  varps = {},
 }
 
 setmetatable(Manifest, {

@@ -1,7 +1,9 @@
 local Events = require 'app/events/init'
 
 ---@class Intervals
-local Intervals = {}
+local Intervals = {
+  tick = 0,
+}
 
 ---@class IntervalHandler
 ---@field ticks integer
@@ -15,8 +17,13 @@ local handlers = {}
 local scheduled = {}
 
 local LOGIC_TICKS_PER_SECOND = 50
-local currentTick = 0
 local deferredId = 0
+
+---Returns the current time in seconds since the intervals system started.
+---@return number
+function Intervals:Seconds()
+  return self.tick / LOGIC_TICKS_PER_SECOND
+end
 
 ---Defers the execution of a callback by a specified number of seconds.
 ---@param callback fun() The function to be invoked after the delay.
@@ -45,7 +52,7 @@ function Intervals:Subscribe(name, seconds, callback)
 
   local handler = {
     ticks = ticks,
-    nextTick = currentTick + ticks,
+    nextTick = self.tick + ticks,
     callback = callback,
   }
 
@@ -72,23 +79,23 @@ function Intervals:Unsubscribe(name)
 end
 
 Event.Logic.Subscribe('intervals', function(event)
-  currentTick = currentTick + 1
+  Intervals.tick = Intervals.tick + 1
 
-  local bucket = scheduled[currentTick]
+  local bucket = scheduled[Intervals.tick]
   if not bucket then return end
 
-  scheduled[currentTick] = nil
+  scheduled[Intervals.tick] = nil
 
   for name, handler in pairs(bucket) do
     -- The callback may have unsubscribed or replaced this handler.
     if handlers[name] == handler then
-      handler.nextTick = currentTick + handler.ticks
+      handler.nextTick = Intervals.tick + handler.ticks
 
       -- Schedule before invoking, so Unsubscribe works inside callbacks.
       scheduled[handler.nextTick] = scheduled[handler.nextTick] or {}
       scheduled[handler.nextTick][name] = handler
 
-      local success, err = pcall(handler.callback, currentTick)
+      local success, err = pcall(handler.callback, Intervals.tick)
       if not success then
         log('Interval "' .. name .. '" failed: ' .. tostring(err))
       end

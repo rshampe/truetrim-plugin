@@ -1,6 +1,7 @@
 
 local Events = require 'app/events/init'
-local TTRS = require 'app/ttrs/init'
+local Config = require 'app/ttrs/config'
+local ConnectionRequest = require 'app/ttrs/connection_request'
 local ProgressBar = require 'app/ui/progress_bar'
 
 local ConnectionRequestView = {}
@@ -11,7 +12,7 @@ local progressBar = nil
 function ConnectionRequestView:Render(view)
   self:Reset()
 
-  local request = TTRS.ConnectionRequest
+  local request = ConnectionRequest
   local status = request and request.status
 
   if status then
@@ -44,8 +45,8 @@ function ConnectionRequestView:Render(view)
 
       if request.expiresIn then
         progressBar = ProgressBar.new(view, {
-          progress = request.expiresIn / TTRS.Manifest.connectionRequestExpirationDuration,
-          step = -0.1 / TTRS.Manifest.connectionRequestExpirationDuration,
+          progress = request.expiresIn / Config.connectionRequest.expiration,
+          step = -0.1 / Config.connectionRequest.expiration,
           interval = 0.1,
         })
       end
@@ -60,7 +61,7 @@ function ConnectionRequestView:Render(view)
 
   if not request or (status ~= 'pending' and status ~= 'approved') then
     view:AddSimpleButton('Connect to TrueTrim.rs', function()
-      TTRS.ConnectionRequest:Create()
+      ConnectionRequest:Create()
     end)
   end
 end
@@ -71,8 +72,8 @@ local function handleConnectionRequestChanged(changed)
   elseif changed.expiresIn then
     if progressBar then
       progressBar:SetProgress(
-        TTRS.ConnectionRequest.expiresIn /
-        TTRS.Manifest.connectionRequestExpirationDuration
+        ConnectionRequest.expiresIn /
+        Config.connectionRequest.expiration
       )
     else
       Events.OnContentRenderRequested:Dispatch()

@@ -18,6 +18,11 @@ Events.OnShutdown = Dispatcher:new()
 ---@field Dispatch fun(self, permissionName: string, enabled: boolean)
 Events.OnPermissionChanged = Dispatcher:new()
 
+---@class ConfigChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun())
+---@field Dispatch fun(self)
+Events.OnConfigChanged = Dispatcher:new()
+
 ---@class ManifestChangedDispatcher : Dispatcher
 ---@field Subscribe fun(self, name: string, handler: fun())
 ---@field Dispatch fun(self)
