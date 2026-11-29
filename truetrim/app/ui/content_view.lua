@@ -13,6 +13,7 @@ function ContentView:Render()
   if not self.parent then return end
 
   self.view = prettyui.SimpleView.new(self.parent, {
+    categoryID = 'auto',
     width = self.parent.width,
     height = self.parent.height,
   })
