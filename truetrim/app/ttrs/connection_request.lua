@@ -134,6 +134,11 @@ function ConnectionRequest:Create()
       end
     elseif request.failed then
       fail()
+      if request.data and request.data.message then
+        Notifications.TTRS:Show({
+          text = request.data.message,
+        })
+      end
     end
   end)
 end
