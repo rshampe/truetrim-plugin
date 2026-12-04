@@ -54,14 +54,14 @@ function Events:UnsubscribeAll(name)
   end
 end
 
-Event.OptionalPermissionChanged.Subscribe('permissions', function(event)
-  log('Permission changed: ' .. tostring(event.permissionName) .. ' = ' .. tostring(event.enabled))
+Event.OptionalPermissionChanged.Subscribe('truetrim', function(event)
+  --DEBUG log('Permission changed: ' .. tostring(event.permissionName) .. ' = ' .. tostring(event.enabled))
   Events.OnPermissionChanged:Dispatch(event.permissionName, event.enabled)
 end)
 
 function PluginShutdown()
-  log('Plugin shutdown')
-  Event.OptionalPermissionChanged.Unsubscribe('permissions')
+  --DEBUG log('Plugin shutdown')
+  Event.OptionalPermissionChanged.Unsubscribe('truetrim')
   Events.OnShutdown:Dispatch()
 end
 

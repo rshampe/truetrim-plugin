@@ -27,7 +27,7 @@ local function getPlayerId()
   if Plugin.HasPermission(PluginPermissions.trackingAccess) then
     local trackingId = Player.GetTrackingID()
     if trackingId then
-      -- log('Plugin has trackingAccess permission, using tracking ID ' .. trackingId)
+      --DEBUG log('Plugin has trackingAccess permission, using tracking ID ' .. trackingId)
       return 'id_' .. trackingId
     end
   end
@@ -35,7 +35,7 @@ local function getPlayerId()
   local hex = Player.GetEntity().displayName:lower():gsub('.', function(c)
     return string.format('%02x', c:byte())
   end)
-  -- log('Plugin does not have trackingAccess permission, using name based ID ' .. hex)
+  --DEBUG log('Plugin does not have trackingAccess permission, using name based ID ' .. hex)
   return 'name_' .. hex
 end
 
@@ -64,8 +64,7 @@ local function handlePermissionChanged(permissionName, _enabled)
   if permissionName == 'trackingAccess' then
     local newPlayerId = getPlayerId()
     if newPlayerId ~= Settings.playerId then
-      log('Player ID changed from ' .. tostring(Settings.playerId) .. ' to ' .. tostring(newPlayerId))
-
+      --DEBUG log('Player ID changed from ' .. tostring(Settings.playerId) .. ' to ' .. tostring(newPlayerId))
       Settings:Write()
       Settings:Read()
     end

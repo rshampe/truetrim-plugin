@@ -82,7 +82,7 @@ local function request(method, path, callback, data, headers)
         Events.OnUserChanged:Dispatch(nil)
       end
 
-      log(method .. ' ' .. path .. ' response: ' .. response.responseCode)
+      --DEBUG log(method .. ' ' .. path .. ' response: ' .. response.responseCode)
       callback(wrapped)
     end)
   end
