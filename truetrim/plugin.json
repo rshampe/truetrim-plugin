@@ -10,7 +10,8 @@
     "httpAccess"
   ],
   "optionalPermissions": [
-    "trackingAccess"
+    "trackingAccess",
+    "chatAccess"
   ],
   "urls": {
     "ttrs": "https://truetrim.rs"

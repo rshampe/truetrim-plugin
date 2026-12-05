@@ -34,6 +34,7 @@ Client.paths = {
   connectionRequests     = '/plugin/connection_requests',
   connectionRequest      = route('/plugin/connection_requests/{id}'),
   connectionRequestClaim = route('/plugin/connection_requests/{id}/claim'),
+  sync                   = '/plugin/sync',
 }
 
 ---@class ClientRequest: HTTPRequest

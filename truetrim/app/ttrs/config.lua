@@ -10,11 +10,17 @@ local Utils = require 'app/utils'
 ---@field interval number The interval in seconds at which the plugin should fetch the status of an active connection request from the TrueTrim.rs API.
 ---@field expiration number The number of seconds a connection request is valid before it expires.
 
+---@class WatcherOptions
+---@field interval number The interval in seconds at which the watcher should sync data.
+---@field sendFailRetry number The number of times to retry sending a failed batch.
+---@field sendFailRetryDelay number The delay in seconds between retry attempts.
+
 ---@class Config
 ---@field loaded boolean Whether the config has been loaded from the TrueTrim.rs API.
 ---@field manifestVersion string The most recent manifest version.
 ---@field config ConfigOptions
 ---@field connectionRequest ConnectionRequestOptions
+---@field watcher WatcherOptions
 local Config = {}
 
 ---These defaults shouldn't really be used as they'll be overwritten once the config is fetched from the TrueTrim.rs API.
@@ -28,6 +34,11 @@ local data = {
     interval = 10,
     expiration = 60 * 5,
   },
+  watcher = {
+    interval = 1,
+    sendFailRetry = 2,
+    sendFailRetryDelay = 2.5,
+  }
 }
 
 setmetatable(Config, {
