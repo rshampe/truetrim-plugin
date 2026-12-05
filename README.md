@@ -1,6 +1,6 @@
-# TrueTrim
+# True Trim
 
-The TrueTrim plugin for the RuneScape Client API.
+The True Trim plugin for the RuneScape Client API.
 
 ## Permissions
 
@@ -13,6 +13,11 @@ The plugin uses this connection to sync your progress with your account on the w
 
 Tracking access is used to obtain a unique identifier for your character, and is only used locally on your device.
 This permission is not strictly required, but without it, you'll need to re-authenticate whenever you change your character's name.
+
+### `chatAccess` — Optional
+
+Chat access is used to write progress updates to the chat box, such as:<br>
+<sub>*Mine all eight sapphire rocks in Erjolf’s cave: 6/8*</sub>
 
 
 # Development
