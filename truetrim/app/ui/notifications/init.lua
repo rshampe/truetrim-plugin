@@ -1,5 +1,6 @@
 local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
+local Utils = require 'app/utils'
 local Presets = require 'app/ui/notifications/presets'
 local Themes = require 'app/ui/notifications/themes'
 local rgba = require('app/ui/utils').rgba
@@ -536,6 +537,12 @@ function Notifications:Preset(defaults)
 
     for k, v in pairs(opts or {}) do
       merged[k] = v
+    end
+
+    for _, field in ipairs({ 'title', 'subtitle', 'text' }) do
+      if type(defaults[field]) == 'table' and type(opts[field]) == 'string' then
+        merged[field] = Utils.merge(defaults[field], { text = opts[field] })
+      end
     end
 
     Notifications:Show(merged)
