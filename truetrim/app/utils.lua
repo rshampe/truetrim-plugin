@@ -1,5 +1,44 @@
 local Utils = {}
 
+---Creates a shallow copy of a table.
+---@param tbl table
+---@return table
+function Utils.dup(tbl)
+  local result = {}
+  for key, value in pairs(tbl) do
+    result[key] = value
+  end
+  return result
+end
+
+---Creates a new table by shallow merging two tables, with values from the second table overwriting those from the first.
+---@param tbl1 table
+---@param tbl2 table
+---@return table
+function Utils.merge(tbl1, tbl2)
+  local result = Utils.dup(tbl1)
+  for key, value in pairs(tbl2) do
+    result[key] = value
+  end
+  return result
+end
+
+---Creates a new table by deep merging two tables, with nested tables being merged recursively.
+---@param tbl1 table
+---@param tbl2 table
+---@return table
+function Utils.deepMerge(tbl1, tbl2)
+  local result = Utils.dup(tbl1)
+  for key, value in pairs(tbl2) do
+    if type(value) == 'table' and type(result[key]) == 'table' then
+      result[key] = Utils.deepMerge(result[key], value)
+    else
+      result[key] = value
+    end
+  end
+  return result
+end
+
 ---Recursively compares two values for equality.
 ---@param a unknown
 ---@param b unknown

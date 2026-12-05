@@ -1,4 +1,5 @@
 local Client = require 'app/ttrs/client'
+local Config = require 'app/ttrs/config'
 local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
 local Settings = require 'app/settings'
@@ -11,6 +12,7 @@ local Utils = require 'app/utils'
 
 ---@class Manifest
 ---@field loaded boolean Whether the manifest has been loaded from the TrueTrim.rs API.
+---@field version string The version of the manifest.
 ---@field user User? The signed in TrueTrim.rs user, or nil if the user is not signed in.
 ---@field varps table<string, number|boolean> A table of VarPlayer IDs and the value the server has for the current user, or true if no value is registered. This varies depending on what lists the user is following on the TrueTrim.rs website.
 local Manifest = {}
@@ -19,6 +21,7 @@ local Manifest = {}
 local data = {
   loaded = false,
   user = nil,
+  version = '',
   varps = {},
 }
 
@@ -46,6 +49,13 @@ function Manifest:Fetch()
 end
 
 function Manifest:Init()
+  Events.OnConfigChanged:Subscribe('manifest', function()
+    if Manifest.version ~= Config.manifestVersion then
+      --DEBUG local json = require 'app/json'
+      --DEBUG log('Manifest version changed from ' .. json.encode(Manifest.version) .. ' to ' .. json.encode(Config.manifestVersion))
+      self:Fetch()
+    end
+  end)
   Events.OnUserChanged:Subscribe('manifest', function(user)
     if Settings.apiKey and not (user and user.id) then
       data.user = nil
@@ -61,7 +71,6 @@ function Manifest:Init()
       end, 1)
     end
   end)
-  self:Fetch()
 end
 
 return Manifest
