@@ -119,7 +119,7 @@ function ConnectionRequest:Create()
   stopPolling()
   setConnectionRequest({ status = 'pending' })
 
-  activeRequest = Client.Post(Client.paths.connectionRequests, { name = Settings.playerName }, function(request)
+  activeRequest = Client.Post(Client.paths.connectionRequests, { name = Settings.playerName() }, function(request)
     if activeRequest ~= request then return end
     activeRequest = nil
 

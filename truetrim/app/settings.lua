@@ -2,9 +2,11 @@ local Events = require 'app/events/init'
 
 ---@class Settings
 ---@field playerId string?
----@field playerName string?
 ---@field apiKey string?
+---@field playerName function() -> string?
 local Settings = {}
+
+local cachedPlayerName = nil
 
 ---Generates a persistent setting key.
 ---@param name string The name of the setting.
@@ -32,11 +34,26 @@ local function getPlayerId()
     end
   end
 
-  local hex = Player.GetEntity().displayName:lower():gsub('.', function(c)
+  local name = Settings.playerName() or ''
+  local hex = name:lower():gsub('.', function(c)
     return string.format('%02x', c:byte())
   end)
   --DEBUG log('Plugin does not have trackingAccess permission, using name based ID ' .. hex)
   return 'name_' .. hex
+end
+
+---Gets the current player's display name if available.
+---@return string?
+function Settings.playerName()
+  if cachedPlayerName then
+    return cachedPlayerName
+  end
+
+  local player = Player.IsAvailable() and Player.GetEntity() or nil
+  local name = player and player.displayName or nil
+  cachedPlayerName = name and name:gsub('\u{00A0}', ' ')
+
+  return cachedPlayerName
 end
 
 ---Writes the current settings to the persistent database.
@@ -53,7 +70,6 @@ end
 ---Reads the plugin settings from the persistent database.
 function Settings:Read()
   self.playerId = getPlayerId()
-  self.playerName = Player.GetEntity().displayName
 
   self.apiKey = PersistentDB:GetString(settingKey('api_key', self.playerId))
 end
@@ -76,7 +92,6 @@ local function destroy()
 
   Settings.apiKey = nil
   Settings.playerId = nil
-  Settings.playerName = nil
 end
 
 Events.OnPermissionChanged:Subscribe('settings', handlePermissionChanged)
