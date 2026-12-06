@@ -6,6 +6,7 @@ local Dispatcher = require 'app/events/dispatcher'
 ---@field OnManifestChanged ManifestChangedDispatcher
 ---@field OnContentRenderRequested ContentRenderRequestedDispatcher
 ---@field OnConnectionRequestChanged ConnectionRequestChangedDispatcher
+---@field OnInitialSyncHoldoffChanged InitialSyncHoldoffChangedDispatcher
 local Events = {}
 
 ---@class ShutdownDispatcher : Dispatcher
@@ -42,6 +43,11 @@ Events.OnContentRenderRequested = Dispatcher:new()
 ---@field Subscribe fun(self, name: string, handler: fun(changed: table))
 ---@field Dispatch fun(self, changed: table)
 Events.OnConnectionRequestChanged = Dispatcher:new()
+
+---@class InitialSyncHoldoffChangedDispatcher : Dispatcher
+---@field Subscribe fun(self, name: string, handler: fun(holdoff: number))
+---@field Dispatch fun(self, holdoff: number)
+Events.OnInitialSyncHoldoffChanged = Dispatcher:new()
 
 
 ---Unsubscribes all dispatchers for the given name.

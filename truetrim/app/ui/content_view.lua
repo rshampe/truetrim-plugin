@@ -6,9 +6,17 @@ local ContentView = {
   parent = nil,
   view = nil,
 }
+local scheduledSyncLabel
+local function destroyScheduledSyncLabel()
+  if not scheduledSyncLabel then return end
+
+  scheduledSyncLabel:Destroy()
+  scheduledSyncLabel = nil
+end
 
 function ContentView:Render()
   ConnectionRequestView:Reset()
+  destroyScheduledSyncLabel()
   if self.view then self.view:Destroy() end
   if not self.parent then return end
 
@@ -22,9 +30,26 @@ function ContentView:Render()
 
   if Settings.apiKey then
     self.view:AddText('Connected')
+    scheduledSyncLabel = self.view:AddText('')
   else
     ConnectionRequestView:Render(self.view)
   end
+end
+
+local function updateScheduledSyncLabel(seconds)
+  if not scheduledSyncLabel then return end
+
+  local remaining
+  if seconds <= 5 then
+    remaining = 'shortly'
+  elseif seconds < 60 then
+    remaining = 'in ' .. math.floor(seconds) .. ' sec'
+  else
+    local min = math.floor(seconds / 60)
+    remaining = 'in ' .. min .. ' min'
+  end
+
+  scheduledSyncLabel.content = 'Sync scheduled ' .. remaining
 end
 
 
@@ -46,6 +71,7 @@ function ContentView:Init()
 
   Events.OnContentRenderRequested:Subscribe('contentview', render)
   Events.OnManifestChanged:Subscribe('contentview', render)
+  Events.OnInitialSyncHoldoffChanged:Subscribe('contentview', updateScheduledSyncLabel)
 end
 
 function ContentView:Destroy()
@@ -53,6 +79,7 @@ function ContentView:Destroy()
   Events:UnsubscribeAll('contentview')
   Event.ContentLayerReady.Unsubscribe('contentview')
 
+  destroyScheduledSyncLabel()
   if self.view then
     self.view:Destroy()
     self.view = nil

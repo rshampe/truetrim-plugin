@@ -25,6 +25,7 @@ setmetatable(ConnectionRequest, {
 local activeRequest = nil
 local pollFailedCount = 0
 
+local SCHEDULED_SYNC_LABEL_INTERVAL_NAME = 'connection_request.scheduled_sync_countdown'
 local POLL_INTERVAL_NAME = 'connection_request.poll'
 local MAX_POLL_FAILURES = 3
 
@@ -77,7 +78,23 @@ local function claimConnectionRequest(id)
       Settings:Write()
       data = {}
       Events.OnContentRenderRequested:Dispatch()
-      Manifest:Fetch()
+      local holdoff = newData.initialSyncHoldoff or 0
+      --DEBUG log('Holding off initial sync for ' .. holdoff .. ' seconds')
+      Intervals:Unsubscribe(SCHEDULED_SYNC_LABEL_INTERVAL_NAME)
+      if holdoff > 5 then
+        Intervals:Subscribe(SCHEDULED_SYNC_LABEL_INTERVAL_NAME, 1, function()
+          holdoff = holdoff - 1
+          Events.OnInitialSyncHoldoffChanged:Dispatch(holdoff)
+          if holdoff < 5 then
+            Intervals:Unsubscribe(SCHEDULED_SYNC_LABEL_INTERVAL_NAME)
+          end
+        end)
+      end
+
+      Intervals:Defer(function()
+        Intervals:Unsubscribe(SCHEDULED_SYNC_LABEL_INTERVAL_NAME)
+        Manifest:Fetch()
+      end, holdoff)
     elseif request.failed then
       fail()
     end
