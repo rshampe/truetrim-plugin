@@ -4,9 +4,9 @@ local Intervals = require 'app/intervals'
 local json = require 'app/json'
 
 ---@class Client
-local Client = {}
-
-local USER_AGENT = 'TrueTrim-Plugin/' .. VERSION
+local Client = {
+  USER_AGENT = 'TrueTrim-Plugin/' .. VERSION
+}
 
 ---Creates a path helper function for a given template string with placeholders in the form of {id}
 ---which will be replaced with the corresponding arguments when the returned function is called.
@@ -29,6 +29,7 @@ end
 
 --- HTTP request paths for the TrueTrim.rs API.
 Client.paths = {
+  time                   = '/plugin/time',
   config                 = '/plugin/config',
   manifest               = '/plugin/manifest',
   connectionRequests     = '/plugin/connection_requests',
@@ -59,7 +60,7 @@ local function request(method, path, callback, data, headers)
   local req = HTTPRequest.new(Plugin.urls.ttrs, path)
   local wrapped = wrapRequest(req)
   req:AddHeader('Content-Type', 'application/json')
-  req:AddHeader('User-Agent', USER_AGENT)
+  req:AddHeader('User-Agent', Client.USER_AGENT)
 
   if Settings.apiKey and Settings.apiKey ~= '' then
     req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)

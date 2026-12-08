@@ -1,6 +1,7 @@
 local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
 local Notifications = require 'app/ui/notifications/init'
+local Time = require 'app/ttrs/time'
 
 local DebugPanel = {}
 
@@ -30,6 +31,9 @@ function DebugPanel:Show()
     ExecuteConsoleCommand('ppe truetrim httpAccess')
     ExecuteConsoleCommand('ppe truetrim trackingAccess')
   end, 0.5)
+  Intervals:Defer(function()
+    Time:Sync()
+  end, 1)
 
   local gameArea = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
 
@@ -56,7 +60,8 @@ function DebugPanel:Show()
     end
   end)
 
-  button(panel, 'Test', function()
+  button(panel, 'Time', function()
+    log('Current time: ' .. Time:Full())
   end)
 
   button(panel, 'Ripper pet', function()

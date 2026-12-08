@@ -25,6 +25,12 @@ function Intervals:Seconds()
   return self.tick / LOGIC_TICKS_PER_SECOND
 end
 
+---Returns the current time in milliseconds since the intervals system started.
+---@return number
+function Intervals:Milliseconds()
+  return self.tick * 1000 / LOGIC_TICKS_PER_SECOND
+end
+
 ---Defers the execution of a callback by a specified number of seconds.
 ---@param callback fun() The function to be invoked after the delay.
 ---@param seconds? number The delay in seconds before the callback is invoked. Defaults to 0 (next logic tick).

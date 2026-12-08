@@ -1,6 +1,7 @@
 require 'app/version'
 require 'app/events/init'
 local Settings = require 'app/settings'
+local Time = require 'app/ttrs/time'
 local TTRS = require 'app/ttrs/init'
 local ContentView = require 'app/ui/content_view'
 local Synchronizer = require 'app/synchronizer/init'
@@ -9,6 +10,7 @@ local Watcher = require 'app/watcher/init'
 local function main()
   --DEBUG log('Plugin initialized')
   Settings:Read()
+  Time:Sync()
   Synchronizer:Init()
   Watcher:Init()
 
