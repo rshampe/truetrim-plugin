@@ -3,6 +3,7 @@ local Events = require('app/events/init')
 local Intervals = require('app/intervals')
 local Client = require('app/ttrs/client')
 local Manifest = require('app/ttrs/manifest')
+local Time = require('app/ttrs/time')
 
 local Synchronizer = {}
 
@@ -49,12 +50,19 @@ local function sync(attempt)
     deferredSync = nil
   end
 
+  local timestamp = Time:Now()
   local varps, missing = collectVarps()
 
   local exp = collectSkillExp()
   local name = Settings.playerName()
 
-  Client.Post(Client.paths.sync, { name = name, exp = exp, varps = varps, missing = missing }, function(request)
+  Client.Post(Client.paths.sync, {
+    timestamp = timestamp,
+    name = name,
+    exp = exp,
+    varps = varps,
+    missing = missing
+  }, function(request)
     if request.successful then
       --DEBUG log('Synchronized varps successfully')
     else

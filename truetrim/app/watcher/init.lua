@@ -3,6 +3,7 @@ local Intervals = require('app/intervals')
 local Client = require('app/ttrs/client')
 local Manifest = require('app/ttrs/manifest')
 local Config = require('app/ttrs/config')
+local Time = require('app/ttrs/time')
 local Message = require('app/message')
 local Notifications = require('app/ui/notifications/init')
 
@@ -98,6 +99,7 @@ local function handleVarTransmit(event)
   if Manifest.varps[tostring(varp.id)] then
     local changeMask = varpChangeMask(varb, event.oldValue, event.newValue)
 
+    local timestamp = Time:Now()
     local value = varp.value
     local coord = getPackedCoord()
     local data = {
@@ -105,6 +107,7 @@ local function handleVarTransmit(event)
       value = value,
       coord = coord,
       changeMask = changeMask,
+      timestamp = timestamp,
     }
     table.insert(queue, data)
   end
