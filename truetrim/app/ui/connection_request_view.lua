@@ -63,6 +63,7 @@ function ConnectionRequestView:Render(view)
     view:AddSimpleButton('Connect to TrueTrim.rs', function()
       ConnectionRequest:Create()
     end)
+    view:AddText('This plugin currently requires a TrueTrim.rs account.')
   end
 end
 
