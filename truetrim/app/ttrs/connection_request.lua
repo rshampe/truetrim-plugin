@@ -90,6 +90,9 @@ local function claimConnectionRequest(id)
           end
         end)
       end
+      Notifications.TTRS:Show({
+        text = "Successfully connected to your TrueTrim.rs account! An initial sync will start shortly."
+      })
 
       Intervals:Defer(function()
         Intervals:Unsubscribe(SCHEDULED_SYNC_LABEL_INTERVAL_NAME)

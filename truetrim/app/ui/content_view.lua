@@ -26,7 +26,7 @@ function ContentView:Render()
     height = self.parent.height,
   })
 
-  self.view:AddTitle('TrueTrim')
+  self.view:AddTitle('True Trim')
 
   if Settings.apiKey then
     self.view:AddText('Connected')
