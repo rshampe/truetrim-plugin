@@ -30,8 +30,8 @@ Events.OnConfigChanged = Dispatcher:new()
 Events.OnManifestChanged = Dispatcher:new()
 
 ---@class UserChangedDispatcher : Dispatcher
----@field Subscribe fun(self, name: string, handler: fun(user: table?))
----@field Dispatch fun(self, user: table?)
+---@field Subscribe fun(self, name: string, handler: fun(user: table?, intentional: boolean?))
+---@field Dispatch fun(self, user: table?, intentional: boolean?)
 Events.OnUserChanged = Dispatcher:new()
 
 ---@class ContentRenderRequestedDispatcher : Dispatcher

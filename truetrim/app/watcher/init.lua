@@ -19,8 +19,11 @@ local currentInterval = nil
 local function sendBatch(retries)
   if not syncBatch then return end
 
+  local batch = syncBatch
   --DEBUG log('Sending batch: ' .. require('app/json').encode(syncBatch))
   Client.Patch(Client.paths.sync, { varps = syncBatch }, function(response)
+    if syncBatch ~= batch then return end
+
     if response.successful then
       syncBatch = nil
       local affected = response.data
@@ -50,8 +53,10 @@ local function sendBatch(retries)
       -- Exponential backoff for retry attempts
       local delay = ((Config.watcher.sendFailRetry - retries) + 1) * Config.watcher.sendFailRetryDelay
       Intervals:Defer(function()
+        if syncBatch ~= batch then return end
+
         sendBatch(retries - 1)
-    end, delay)
+      end, delay)
     else
       syncBatch = nil
     end

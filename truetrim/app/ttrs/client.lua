@@ -32,6 +32,7 @@ Client.paths = {
   time                   = '/plugin/time',
   config                 = '/plugin/config',
   manifest               = '/plugin/manifest',
+  connection             = '/plugin/connection',
   connectionRequests     = '/plugin/connection_requests',
   connectionRequest      = route('/plugin/connection_requests/{id}'),
   connectionRequestClaim = route('/plugin/connection_requests/{id}/claim'),
@@ -62,8 +63,9 @@ local function request(method, path, callback, data, headers)
   req:AddHeader('Content-Type', 'application/json')
   req:AddHeader('User-Agent', Client.USER_AGENT)
 
-  if Settings.apiKey and Settings.apiKey ~= '' then
-    req:AddHeader('Authorization', 'Bearer ' .. Settings.apiKey)
+  local apiKey = Settings.apiKey
+  if apiKey and apiKey ~= '' then
+    req:AddHeader('Authorization', 'Bearer ' .. apiKey)
   end
 
   for name, value in pairs(headers or {}) do
@@ -80,7 +82,7 @@ local function request(method, path, callback, data, headers)
         end
       end
 
-      if response.responseCode == 401 and Settings.apiKey then
+      if response.responseCode == 401 and apiKey and apiKey == Settings.apiKey then
         Events.OnUserChanged:Dispatch(nil)
       end
 
@@ -123,6 +125,16 @@ end
 function Client.Patch(path, data, callback)
   return request('PATCH', path, callback, data, {
     ['X-HTTP-Method-Override'] = 'PATCH'
+  })
+end
+
+--- HTTP DELETE request to the TrueTrim.rs API, automatically adding the Authorization header if an API key is available.
+---@param path string
+---@param callback fun(request: ClientRequest)
+---@return ClientRequest
+function Client.Delete(path, callback)
+  return request('POST', path, callback, nil, {
+    ['X-HTTP-Method-Override'] = 'DELETE'
   })
 end
 

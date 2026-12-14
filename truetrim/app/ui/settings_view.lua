@@ -1,5 +1,7 @@
 local Settings = require 'app/settings'
 local Events = require 'app/events/init'
+local Client = require 'app/ttrs/client'
+local Notifications = require 'app/ui/notifications/init'
 local ConnectionRequestView = require 'app/ui/connection_request_view'
 
 local SettingsView = {
@@ -12,6 +14,27 @@ local function destroyScheduledSyncLabel()
 
   scheduledSyncLabel:Destroy()
   scheduledSyncLabel = nil
+end
+
+local signingOut = false
+local function SignOut()
+  if signingOut then return end
+  signingOut = true
+
+  local apiKey = Settings.apiKey
+  Client.Delete(Client.paths.connection, function(request)
+    signingOut = false
+
+    if apiKey ~= Settings.apiKey then return end
+
+    if request.successful then
+      Events.OnUserChanged:Dispatch(nil, true)
+    else
+      Notifications.TTRS:Show({
+        text = 'Failed to sign out. Please try again.'
+      })
+    end
+  end)
 end
 
 function SettingsView:Render()
@@ -27,8 +50,10 @@ function SettingsView:Render()
   })
 
   if Settings.apiKey then
-    self.view:AddText('Connected')
+    self.view:AddText('You are signed in to your TrueTrim.rs account.')
     scheduledSyncLabel = self.view:AddText('')
+
+    self.view:AddSimpleButton('Sign out', SignOut)
   else
     ConnectionRequestView:Render(self.view)
   end

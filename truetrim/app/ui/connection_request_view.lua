@@ -17,10 +17,10 @@ function ConnectionRequestView:Render(view)
 
   if status then
     if status ~= 'pending' then
-      view:AddText('Connection ' .. status)
+      view:AddText('Sign-in ' .. status)
     else
       local label = view:AddText({
-        text = 'Accept with code:',
+        text = 'Sign-in code:',
       })
 
       if request.code then
@@ -52,15 +52,15 @@ function ConnectionRequestView:Render(view)
       end
 
       if request.code then
-        view:AddText('Login to TrueTrim.rs in your browser and accept the connection with the code above')
+        view:AddText('Sign in to TrueTrim.rs in your browser and approve the sign-in request using the code above.')
       end
     end
   else
-    view:AddText('Not connected')
+    view:AddText('You are not signed in.')
   end
 
   if not request or (status ~= 'pending' and status ~= 'approved') then
-    view:AddSimpleButton('Connect to TrueTrim.rs', function()
+    view:AddSimpleButton('Sign in to TrueTrim.rs', function()
       ConnectionRequest:Create()
     end)
     view:AddText('This plugin currently requires a TrueTrim.rs account.')

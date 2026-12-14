@@ -91,7 +91,7 @@ local function claimConnectionRequest(id)
         end)
       end
       Notifications.TTRS:Show({
-        text = "Successfully connected to your TrueTrim.rs account! An initial sync will start shortly."
+        text = 'Successfully signed in to your TrueTrim.rs account! An initial sync will start shortly.'
       })
 
       Intervals:Defer(function()

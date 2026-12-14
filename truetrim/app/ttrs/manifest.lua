@@ -33,7 +33,9 @@ setmetatable(Manifest, {
 
 --- Fetches the plugin manifest from the TrueTrim.rs API.
 function Manifest:Fetch()
+  local apiKey = Settings.apiKey
   Client.Get(Client.paths.manifest, function(request)
+    if apiKey ~= Settings.apiKey then return end
     if request.successful then
       local newData = request.data
       local changed = not Utils.deepEqual(data, newData)
@@ -56,14 +58,20 @@ function Manifest:Init()
       self:Fetch()
     end
   end)
-  Events.OnUserChanged:Subscribe('manifest', function(user)
+  Events.OnUserChanged:Subscribe('manifest', function(user, intentional)
     if Settings.apiKey and not (user and user.id) then
       data.user = nil
+      data.varps = {}
+
       Settings.apiKey = nil
       Settings:Write()
 
+      Events.OnManifestChanged:Dispatch()
+
       Notifications.TTRS:Show({
-        text = 'You have been signed out. Please sign in again via the Plugins interface.',
+        text = intentional
+          and 'You have been signed out of your TrueTrim.rs account.'
+          or "You have been signed out. Please sign in again via the plugin's Settings interface.",
       })
 
       Intervals:Defer(function()
