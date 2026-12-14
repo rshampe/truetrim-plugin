@@ -53,15 +53,17 @@ local function fetch()
   Client.Get(Client.paths.config, function(request)
     if request.successful and request.data.loaded then
       local newData = request.data
-      local changed = not Utils.deepEqual(data, newData)
-      local configIntervalChanged = Config.config.interval ~= newData.config.interval
-      data = Utils.deepMerge(data, newData)
-      if changed then
-        if configIntervalChanged then
-          startConfigPolling()
-          --DEBUG log('Config interval changed to ' .. Config.config.interval)
+      if newData.loaded then
+        local changed = not Utils.deepEqual(data, newData)
+        local configIntervalChanged = Config.config.interval ~= newData.config.interval
+        data = Utils.deepMerge(data, newData)
+        if changed then
+          if configIntervalChanged then
+            startConfigPolling()
+            --DEBUG log('Config interval changed to ' .. Config.config.interval)
+          end
+          Events.OnConfigChanged:Dispatch()
         end
-        Events.OnConfigChanged:Dispatch()
       end
     end
   end)
