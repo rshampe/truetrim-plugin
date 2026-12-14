@@ -2,7 +2,7 @@ local Settings = require 'app/settings'
 local Events = require 'app/events/init'
 local ConnectionRequestView = require 'app/ui/connection_request_view'
 
-local ContentView = {
+local SettingsView = {
   parent = nil,
   view = nil,
 }
@@ -14,7 +14,7 @@ local function destroyScheduledSyncLabel()
   scheduledSyncLabel = nil
 end
 
-function ContentView:Render()
+function SettingsView:Render()
   ConnectionRequestView:Reset()
   destroyScheduledSyncLabel()
   if self.view then self.view:Destroy() end
@@ -25,8 +25,6 @@ function ContentView:Render()
     width = self.parent.width,
     height = self.parent.height,
   })
-
-  self.view:AddTitle('True Trim')
 
   if Settings.apiKey then
     self.view:AddText('Connected')
@@ -54,30 +52,30 @@ end
 
 
 local function render()
-  ContentView:Render()
+  SettingsView:Render()
 end
 
-function ContentView:Init()
+function SettingsView:Init()
   ConnectionRequestView:Init()
 
-  Event.ContentLayerReady.Subscribe('contentview', function(event)
+  Event.SettingsLayerReady.Subscribe('settingsview', function(event)
     self.parent = event.component
     self:Render()
   end)
 
-  Events.OnShutdown:Subscribe('contentview', function()
+  Events.OnShutdown:Subscribe('settingsview', function()
     self:Destroy()
   end)
 
-  Events.OnContentRenderRequested:Subscribe('contentview', render)
-  Events.OnManifestChanged:Subscribe('contentview', render)
-  Events.OnInitialSyncHoldoffChanged:Subscribe('contentview', updateScheduledSyncLabel)
+  Events.OnContentRenderRequested:Subscribe('settingsview', render)
+  Events.OnManifestChanged:Subscribe('settingsview', render)
+  Events.OnInitialSyncHoldoffChanged:Subscribe('settingsview', updateScheduledSyncLabel)
 end
 
-function ContentView:Destroy()
+function SettingsView:Destroy()
   ConnectionRequestView:Destroy()
-  Events:UnsubscribeAll('contentview')
-  Event.ContentLayerReady.Unsubscribe('contentview')
+  Events:UnsubscribeAll('settingsview')
+  Event.SettingsLayerReady.Unsubscribe('settingsview')
 
   destroyScheduledSyncLabel()
   if self.view then
@@ -86,4 +84,4 @@ function ContentView:Destroy()
   end
 end
 
-return ContentView
+return SettingsView

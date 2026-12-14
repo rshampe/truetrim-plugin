@@ -3,7 +3,7 @@ require 'app/events/init'
 local Settings = require 'app/settings'
 local Time = require 'app/ttrs/time'
 local TTRS = require 'app/ttrs/init'
-local ContentView = require 'app/ui/content_view'
+local SettingsView = require 'app/ui/settings_view'
 local Synchronizer = require 'app/synchronizer/init'
 local Watcher = require 'app/watcher/init'
 
@@ -17,7 +17,7 @@ local function main()
   TTRS.Manifest:Init()
   TTRS.Config:Init()
 
-  ContentView:Init()
+  SettingsView:Init()
 end
 
 return {
