@@ -18,6 +18,10 @@ function ConnectionRequestView:Render(view)
   if status then
     if status ~= 'pending' then
       view:AddText('Sign-in ' .. status)
+
+      if request.message then
+        view:AddText(request.message)
+      end
     else
       local label = view:AddText({
         text = 'Sign-in code:',
@@ -68,7 +72,7 @@ function ConnectionRequestView:Render(view)
 end
 
 local function handleConnectionRequestChanged(changed)
-  if changed.id or changed.status or changed.code then
+  if changed.id or changed.status or changed.code or changed.message then
     Events.OnContentRenderRequested:Dispatch()
   elseif changed.expiresIn then
     if progressBar then

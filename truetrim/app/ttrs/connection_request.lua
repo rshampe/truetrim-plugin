@@ -12,6 +12,7 @@ local Utils = require 'app/utils'
 ---@field status string? The status of the connection request, can be "pending", "approved", or "failed".
 ---@field code string? The code that the user needs to enter in their browser to approve the connection request.
 ---@field expiresIn number? The number of seconds until the connection request expires.
+---@field message string? An optional message on failure
 local ConnectionRequest = {}
 
 local data = {}
@@ -62,9 +63,12 @@ local function stopPolling()
   pollFailedCount = 0
 end
 
-local function fail()
+local function fail(message)
   stopPolling()
-  setConnectionRequest({ status = 'failed' })
+  setConnectionRequest({
+    status = 'failed',
+    message = message,
+  })
 end
 
 local function claimConnectionRequest(id)
@@ -153,10 +157,11 @@ function ConnectionRequest:Create()
         end)
       end
     elseif request.failed then
-      fail()
-      if request.data and request.data.message then
+      local message = request.data and request.data.message
+      fail(message)
+      if message then
         Notifications.TTRS:Show({
-          text = request.data.message,
+          text = message,
         })
       end
     end
