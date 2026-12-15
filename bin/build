@@ -18,7 +18,14 @@ done
 VERSION=$(sed -n "s/^VERSION = '\([^']*\)'.*/\1/p" truetrim/app/version.lua)
 
 if [[ -z "$VERSION" ]]; then
-  echo "Failed to read version"
+  echo "Failed to read version" >&2
+  exit 1
+fi
+
+PLUGIN_VERSION=$(jq -er '.version' truetrim/plugin.json)
+
+if [[ "$VERSION" != "$PLUGIN_VERSION" ]]; then
+  echo "Build aborted: Version mismatch (version.lua: $VERSION, plugin.json: $PLUGIN_VERSION)" >&2
   exit 1
 fi
 
