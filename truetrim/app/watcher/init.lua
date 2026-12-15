@@ -4,6 +4,7 @@ local Client = require('app/ttrs/client')
 local Manifest = require('app/ttrs/manifest')
 local Config = require('app/ttrs/config')
 local Time = require('app/ttrs/time')
+local World = require 'app/world'
 local Message = require('app/message')
 local Notifications = require('app/ui/notifications/init')
 
@@ -125,6 +126,7 @@ function Watcher:Start()
   if not Config.versionSupported then return end
   if not Manifest.loaded then return end
   if not Manifest.varps then return end
+  if not World:SyncEnabled() then return end
 
   self.started = true
   currentInterval = Config.watcher.interval
@@ -160,7 +162,7 @@ function Watcher:Init()
   end)
 
   Events.OnConfigChanged:Subscribe('watcher', function()
-    if not Config.versionSupported then
+    if not Config.versionSupported or not World:SyncEnabled() then
       self:Stop()
       return
     end

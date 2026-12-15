@@ -20,6 +20,7 @@ local Notifications = require 'app/ui/notifications/init'
 ---@field versionSupported boolean Whether the current plugin version is supported by the server.
 ---@field loaded boolean Whether the config has been loaded from the TrueTrim.rs API.
 ---@field minimumPluginVersion string The minimum plugin version required by the server.
+---@field noSyncWorlds table A list of worlds to ignore for syncing.
 ---@field manifestVersion string The most recent manifest version.
 ---@field config ConfigOptions
 ---@field connectionRequest ConnectionRequestOptions
@@ -31,6 +32,7 @@ local Config = {
 ---These defaults shouldn't really be used as they'll be overwritten once the config is fetched from the TrueTrim.rs API.
 local data = {
   loaded = false,
+  noSyncWorlds = {},
   minimumPluginVersion = '1.0',
   manifestVersion = '',
   config = {

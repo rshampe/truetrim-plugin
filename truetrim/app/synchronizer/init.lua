@@ -5,6 +5,7 @@ local Client = require('app/ttrs/client')
 local Manifest = require('app/ttrs/manifest')
 local Time = require('app/ttrs/time')
 local Config = require('app/ttrs/config')
+local World = require 'app/world'
 
 local Synchronizer = {}
 
@@ -48,6 +49,8 @@ local function sync(attempt)
   if not Config.loaded then return end
   if not Config.versionSupported then return end
   if not Manifest.user then return end
+  if not World:SyncEnabled() then return end
+
   if deferredSync then
     Intervals:Unsubscribe(deferredSync)
     deferredSync = nil
