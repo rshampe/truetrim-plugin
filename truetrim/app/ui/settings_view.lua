@@ -1,6 +1,7 @@
 local Settings = require 'app/settings'
 local Events = require 'app/events/init'
 local Client = require 'app/ttrs/client'
+local Config = require 'app/ttrs/config'
 local Notifications = require 'app/ui/notifications/init'
 local ConnectionRequestView = require 'app/ui/connection_request_view'
 
@@ -49,6 +50,12 @@ function SettingsView:Render()
     height = self.parent.height,
   })
 
+  if Config.loaded and not Config.versionSupported then
+    self.view:AddText(
+      'Plugin update required. Synchronization is disabled.'
+    )
+  end
+
   if Settings.apiKey then
     self.view:AddText('You are signed in to your TrueTrim.rs account.')
     scheduledSyncLabel = self.view:AddText('')
@@ -93,6 +100,7 @@ function SettingsView:Init()
   end)
 
   Events.OnContentRenderRequested:Subscribe('settingsview', render)
+  Events.OnConfigChanged:Subscribe('settingsview', render)
   Events.OnManifestChanged:Subscribe('settingsview', render)
   Events.OnInitialSyncHoldoffChanged:Subscribe('settingsview', updateScheduledSyncLabel)
 end

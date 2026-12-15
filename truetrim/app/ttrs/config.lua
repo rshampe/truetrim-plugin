@@ -2,6 +2,7 @@ local Client = require 'app/ttrs/client'
 local Events = require 'app/events/init'
 local Intervals = require 'app/intervals'
 local Utils = require 'app/utils'
+local Notifications = require 'app/ui/notifications/init'
 
 ---@class ConfigOptions
 ---@field interval number The interval in seconds at which the plugin should fetch the config from the TrueTrim.rs API.
@@ -16,16 +17,21 @@ local Utils = require 'app/utils'
 ---@field sendFailRetryDelay number The delay in seconds between retry attempts.
 
 ---@class Config
+---@field versionSupported boolean Whether the current plugin version is supported by the server.
 ---@field loaded boolean Whether the config has been loaded from the TrueTrim.rs API.
+---@field minimumPluginVersion string The minimum plugin version required by the server.
 ---@field manifestVersion string The most recent manifest version.
 ---@field config ConfigOptions
 ---@field connectionRequest ConnectionRequestOptions
 ---@field watcher WatcherOptions
-local Config = {}
+local Config = {
+  versionSupported = false,
+}
 
 ---These defaults shouldn't really be used as they'll be overwritten once the config is fetched from the TrueTrim.rs API.
 local data = {
   loaded = false,
+  minimumPluginVersion = '1.0',
   manifestVersion = '',
   config = {
     interval = 60 * 5,
@@ -49,6 +55,19 @@ setmetatable(Config, {
 
 local startConfigPolling
 
+local notifiedVersionUnsupported = false
+local function updateSupportedVersion()
+  Config.versionSupported = Utils.compareVersions(VERSION, Config.minimumPluginVersion) >= 0
+  if Config.versionSupported then return end
+  if notifiedVersionUnsupported then return end
+
+  notifiedVersionUnsupported = true
+
+  Notifications.TTRS:Show({
+    text = 'Please update your True Trim plugin to continue syncing.'
+  })
+end
+
 local function fetch()
   Client.Get(Client.paths.config, function(request)
     if request.successful and request.data.loaded then
@@ -57,6 +76,7 @@ local function fetch()
         local changed = not Utils.deepEqual(data, newData)
         local configIntervalChanged = Config.config.interval ~= newData.config.interval
         data = Utils.deepMerge(data, newData)
+        updateSupportedVersion()
         if changed then
           if configIntervalChanged then
             startConfigPolling()

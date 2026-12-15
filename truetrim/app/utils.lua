@@ -1,5 +1,30 @@
 local Utils = {}
 
+---Compares two version strings (e.g., '1.10.2') and returns -1 if a < b, 1 if a > b, or 0 if they are equal.
+---@param a string
+---@param b string
+---@return integer
+function Utils.compareVersions(a, b)
+  local function parse(version)
+    local parts = {}
+    for part in version:gmatch('%d+') do
+      table.insert(parts, tonumber(part))
+    end
+    return parts
+  end
+
+  local av, bv = parse(a), parse(b)
+
+  for i = 1, math.max(#av, #bv) do
+    local x, y = av[i] or 0, bv[i] or 0
+    if x ~= y then
+      return x < y and -1 or 1
+    end
+  end
+
+  return 0
+end
+
 ---Creates a shallow copy of a table.
 ---@param tbl table
 ---@return table

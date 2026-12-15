@@ -4,6 +4,7 @@ local Intervals = require('app/intervals')
 local Client = require('app/ttrs/client')
 local Manifest = require('app/ttrs/manifest')
 local Time = require('app/ttrs/time')
+local Config = require('app/ttrs/config')
 
 local Synchronizer = {}
 
@@ -44,6 +45,8 @@ local function collectSkillExp()
 end
 
 local function sync(attempt)
+  if not Config.loaded then return end
+  if not Config.versionSupported then return end
   if not Manifest.user then return end
   if deferredSync then
     Intervals:Unsubscribe(deferredSync)

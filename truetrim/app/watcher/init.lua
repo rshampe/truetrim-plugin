@@ -17,6 +17,7 @@ local syncBatch = nil
 local currentInterval = nil
 
 local function sendBatch(retries)
+  if not Config.versionSupported then return end
   if not syncBatch then return end
 
   local batch = syncBatch
@@ -120,6 +121,8 @@ end
 
 function Watcher:Start()
   if self.started then return end
+  if not Config.loaded then return end
+  if not Config.versionSupported then return end
   if not Manifest.loaded then return end
   if not Manifest.varps then return end
 
@@ -157,6 +160,10 @@ function Watcher:Init()
   end)
 
   Events.OnConfigChanged:Subscribe('watcher', function()
+    if not Config.versionSupported then
+      self:Stop()
+      return
+    end
     if not self.started then return end
     if currentInterval == Config.watcher.interval then return end
 
