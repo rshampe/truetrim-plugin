@@ -48,11 +48,26 @@ function Utils.merge(tbl1, tbl2)
   return result
 end
 
----Creates a new table by deep merging two tables, with nested tables being merged recursively.
+---Checks if a table has numeric keys, indicating it is array-like.
+---@param tbl table
+---@return boolean
+function Utils.isArrayish(tbl)
+  for key in pairs(tbl) do
+    if type(key) == 'number' then
+      return true
+    end
+  end
+  return false
+end
+
+---Creates a new table by deep merging two tables, with nested tables being merged recursively. Array-like tables are replaced rather than merged.
 ---@param tbl1 table
 ---@param tbl2 table
 ---@return table
 function Utils.deepMerge(tbl1, tbl2)
+  if Utils.isArrayish(tbl1) or Utils.isArrayish(tbl2) then
+    return Utils.dup(tbl2)
+  end
   local result = Utils.dup(tbl1)
   for key, value in pairs(tbl2) do
     if type(value) == 'table' and type(result[key]) == 'table' then
