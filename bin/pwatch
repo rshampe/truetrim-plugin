@@ -44,7 +44,7 @@ sync_plugin() {
   local source="$plugin_dir"
 
   if [[ "$debug" == true ]]; then
-    rsync -a --delete \
+    rsync -aL --delete \
       --exclude '.git' \
       --exclude '.DS_Store' \
       "$plugin_dir/" "$staging_dir/"
@@ -56,7 +56,7 @@ sync_plugin() {
     source="$staging_dir"
   fi
 
-  rsync -azi --checksum --delete \
+  rsync -azLi --checksum --delete \
     --exclude '.git' \
     --exclude '.DS_Store' \
     "$source/" "$dest/"
@@ -64,7 +64,7 @@ sync_plugin() {
 
 sync_plugin
 
-fswatch -o -r \
+fswatch -o -r -L \
   --latency 0.5 \
   "$plugin_dir" | while read -r _; do
     sync_plugin
