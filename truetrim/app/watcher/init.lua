@@ -32,18 +32,20 @@ local function sendBatch(retries)
       if affected and #affected > 0 then
         for _, change in ipairs(affected) do
           --DEBUG log('Received: ' .. require('app/json').encode(change))
-          if change.completed then
-            local itemIcon = change.iconItemId and { item = change.iconItemId } or nil
-            Notifications.Completion:Show({
-              text = change.name,
-              icon = itemIcon
-            })
-          elseif change.quantity == 1 then
-            local itemIcon = change.iconItemId and { item = change.iconItemId } or nil
-            Notifications.Item:Show({
-              text = change.name,
-              icon = itemIcon
-            })
+          if change.notify then
+            if change.completed then
+              local itemIcon = change.iconItemId and { item = change.iconItemId } or nil
+              Notifications.Completion:Show({
+                text = change.name,
+                icon = itemIcon
+              })
+            elseif change.quantity == 1 then
+              local itemIcon = change.iconItemId and { item = change.iconItemId } or nil
+              Notifications.Item:Show({
+                text = change.name,
+                icon = itemIcon
+              })
+            end
           end
 
           if change.progress then
